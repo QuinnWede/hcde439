@@ -34,7 +34,7 @@ function mouseMoved() {
 
   // Map mouse X position to 0–255
   let val = Math.floor(map(mouseX, 0, windowWidth, 0, 255));
-  val = constrain(val, 0, 255);
+  // val = constrain(val, 0, 255);
 
   // Send the value as a single byte
   port.write([val]);
@@ -53,6 +53,10 @@ function setupSerial() {
   connectBtn = createButton("Connect to Arduino");
   connectBtn.position(5, 5);
   connectBtn.mouseClicked(onConnectButtonClicked);
+
+  toggleBtn = createButton("Toggle LED");
+  toggleBtn.position(5, 100);
+  toggleBtn.mouseClicked(onToggleButtonClicked);
 }
 
 function checkPort() {
@@ -72,4 +76,8 @@ function onConnectButtonClicked() {
   } else {
     port.close();
   }
+}
+
+function onToggleButtonClicked() {
+  port.write([300]);
 }
