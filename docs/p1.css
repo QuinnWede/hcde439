@@ -1,0 +1,483 @@
+/* Base Reset (matches style.css) */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  line-height: 1.6;
+  color: #111;
+  background-color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Fixed Left Sidebar (inspired by example.html) */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 100vh;
+  padding: 2.5rem 1.75rem;
+  background-color: #fff;
+  border-right: 1px solid #eee;
+  overflow-y: auto;
+}
+
+.site-title {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #000;
+  text-decoration: none;
+}
+
+.site-title:hover {
+  color: #f06;
+}
+
+.site-subtitle {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #555;
+}
+
+.sidebar-nav {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.back-link {
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+  color: #f06;
+}
+
+.nav-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #888;
+  margin-bottom: 0.25rem;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 0.3rem 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #111;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.sidebar-nav a:hover {
+  color: #f06;
+}
+
+.sidebar-nav a.sub-link {
+  padding-left: 0.85rem;
+  font-size: 0.875rem;
+  color: #555;
+}
+
+.sidebar-nav a.sub-link:hover {
+  color: #f06;
+}
+
+/* Main Content Area */
+.content {
+  margin-left: 240px;
+  padding: 3rem 2rem 5rem;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* Typography & Sections */
+.project-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.project-kicker {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f06;
+  margin-bottom: 0.4rem;
+}
+
+h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: #444;
+}
+
+section {
+  margin-top: 3rem;
+  scroll-margin-top: 2rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid #111;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 2rem;
+}
+
+h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  margin-bottom: 1rem;
+  color: #222;
+}
+
+ul {
+  margin-bottom: 1.25rem;
+  padding-left: 1.25rem;
+}
+
+li {
+  margin-bottom: 0.5rem;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background-color: #f5f5f5;
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+
+/* Figures & Media Placeholders */
+figure {
+  margin: 1.5rem 0;
+}
+
+figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+/* Visual indicator for missing placeholder images/videos; remove class once filled */
+.placeholder-media {
+  width: 100%;
+  min-height: 240px;
+  background-color: #f8f8f8;
+  border: 2px solid #ccc;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.two-col-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+/* Bill of Materials Table */
+.table-wrapper {
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+th {
+  font-weight: 700;
+  background-color: #fafafa;
+  border-bottom: 2px solid #111;
+}
+
+/* Expandable Arduino Code Block with Syntax Highlighting & Line Numbers */
+.code-box {
+  position: relative;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  background-color: #fafafa;
+  overflow: hidden;
+}
+
+.code-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.code-content {
+  position: relative;
+  max-height: 240px;
+  overflow: hidden;
+  transition: max-height 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Soft fade at the bottom of the preview when collapsed */
+.code-content::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4rem;
+  background: linear-gradient(to bottom, rgba(250, 250, 250, 0), #fafafa);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.code-content pre {
+  margin: 0;
+  padding: 1rem 1.25rem 1rem 0;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+
+.code-content pre code,
+.code-content pre code.hcj {
+  position: relative;
+  display: block;
+  counter-reset: line;
+  background: transparent;
+  padding: 0 0 0 3.75rem;
+  font-size: 0.875rem;
+  color: #383a42;
+}
+
+/* Continuous vertical divider for the gutter */
+.code-content pre code::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2.75rem;
+  border-right: 1px solid #e5e5e5;
+}
+
+/* Line Number Gutter (pinned left regardless of indentation) */
+.code-content pre code .line::before {
+  box-sizing: border-box;
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 2.75rem;
+  padding-right: 0.85rem;
+  text-align: right;
+  color: #a0a1a7;
+  user-select: none;
+}
+
+/* Syntax Highlighting Theme (from highlighted.css) */
+.hcj-comment,
+.hcj-quote {
+  color: #a0a1a7;
+  font-style: italic;
+}
+
+.hcj-doctag,
+.hcj-formula,
+.hcj-keyword {
+  color: #a626a4;
+}
+
+.hcj-deletion,
+.hcj-name,
+.hcj-section,
+.hcj-selector-tag,
+.hcj-subst {
+  color: #e45649;
+}
+
+.hcj-literal {
+  color: #0184bb;
+}
+
+.hcj-addition,
+.hcj-attribute,
+.hcj-meta .hcj-string,
+.hcj-regexp,
+.hcj-string {
+  color: #50a14f;
+}
+
+.hcj-attr,
+.hcj-number,
+.hcj-selector-attr,
+.hcj-selector-class,
+.hcj-selector-pseudo,
+.hcj-template-variable,
+.hcj-type,
+.hcj-variable {
+  color: #986801;
+}
+
+.hcj-bullet,
+.hcj-link,
+.hcj-meta,
+.hcj-selector-id,
+.hcj-symbol,
+.hcj-title {
+  color: #4078f2;
+}
+
+.hcj-built_in,
+.hcj-class .hcj-title,
+.hcj-title.class_ {
+  color: #c18401;
+}
+
+.hcj-emphasis {
+  font-style: italic;
+}
+
+.hcj-strong {
+  font-weight: 700;
+}
+
+.hcj-link {
+  text-decoration: underline;
+}
+
+/* Expand/Collapse Button */
+.code-toggle-btn {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #111;
+  background-color: #efefef;
+  border-top: 1px solid #e5e5e5;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.code-toggle-btn:hover {
+  color: #f06;
+  background-color: #eaeaea;
+}
+
+.code-toggle:focus-visible ~ .code-toggle-btn {
+  outline: 2px solid #f06;
+  outline-offset: -2px;
+}
+
+.label-collapse {
+  display: none;
+}
+
+/* Expanded State */
+.code-toggle:checked ~ .code-content {
+  max-height: 3520px;
+}
+
+.code-toggle:checked ~ .code-content::after {
+  opacity: 0;
+}
+
+.code-toggle:checked ~ .code-toggle-btn .label-expand {
+  display: none;
+}
+
+.code-toggle:checked ~ .code-toggle-btn .label-collapse {
+  display: inline;
+}
+
+/* Responsive Layout for Narrow Screens */
+@media screen and (max-width: 768px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding: 1.5rem;
+    border-right: none;
+    border-bottom: 1px solid #eee;
+  }
+
+  .sidebar-nav {
+    margin-top: 1rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .nav-label,
+  .sidebar-nav a.sub-link {
+    display: none;
+  }
+
+  .back-link {
+    margin-bottom: 0;
+  }
+
+  .content {
+    margin-left: 0;
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .two-col-figures {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Hyperlink styling */
+.hyperlink {
+  color: #f06;
+}

@@ -1,196 +1,447 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
-
-    <title>Quinn's HCDE 439 Physical Computing Page!</title>
-
-    <link href="style.css" rel="stylesheet" type="text/css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Final Project: Casey — Quinn's HCDE 439 Page</title>
+    <link href="p1.css" rel="stylesheet" />
   </head>
   <body>
-    <h1>Quinn's Final Project!</h1>
-    <figure>
-      <img src="assets/p1/initialProposal.png">
-      <figcaption>The initial project proposal</figcaption>
-    </figure>
-    <!-- <div class="header">
-      <img src="red-panda.jpg" />
-      <p>Here is all the documentation for assignment 1!</p>
-    </div> -->
+    <!-- Fixed Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a class="site-title" href="index.html">Quinn Wedemeyer</a>
+        <p class="site-subtitle">HCDE 439 Physical Computing</p>
+      </div>
 
-    <!-- <h2>schematic (image)</h2>
-    <figure>
-      <img src="assets/a5/schematic.jpg">
-      <figcaption>The circuit schematic</figcaption>
-    </figure>
-    <h3>The transistor can handle a max current. Justify how much current you are using.</h3>
-    <p>The max current of the LED strip is 1.5A (from the manual of the LED strip), this is well below the N mosfets max current rating of 47A (from the datasheet of the IRLZ44N N mosfet)</p>
-    <h3>Expected voltages and currents at crucial spots in circuit</h3>
-    <h4>Arduino Uno 5V to ultrasonic sensor to GND:</h4> 
-    <ul>
-      <li>Voltages: 5V</li>
-      <li>Currents: 15mA (from the datasheet of the HC-SR04 ultrasonic sensor)</li>
-    </ul>
-    <h4>Pin 13 (trig) to pin 12 (Echo):</h4>
-    <ul>
-      <li>Voltages: Pulses of 5V, 0V between pulses</li>
-      <li>Currents: &lt;1mA</li>
-    </ul>
-    <h4>Pin 11 to mosfet gate:</h4> 
-    <ul>
-      <li>Voltages: PWM going from 5V to 0V</li>
-      <li>Currents: &lt;1mA (from the datasheet of the IRLZ44N N mosfet)</li>
-    </ul>
-    <h4>Positive terminal of power supply to positive terminal of LED strip: </h4>
-    <ul>
-      <li>Voltages: 12V (from the manual of the power supply)</li>
-      <li>Currents: 1.5A (from the manual of the LED strip)</li>
-    </ul>
-    <h2>circuit (image)</h2>
-    <figure>
-      <img src="assets/a5/circuit.jpg">
-      <figcaption>The physical manifestation of my circuit schematic</figcaption>
-    </figure>
+      <nav class="sidebar-nav" aria-label="Page navigation">
+        <a class="back-link" href="index.html">&larr; All Projects</a>
 
-    <h2>firmware (code snippet)</h2>
-    <div>
-      <pre><code>
-// Imports Ultrasonic library created by Erick Simões 
-#include <Ultrasonic.h>
+        <p class="nav-label">On This Page</p>
+        <a href="#overview">Overview &amp; Demo</a>
+        <a href="#technical">Technical Implementation</a>
+        <a href="#bom" class="sub-link">Bill of Materials</a>
+        <a href="#schematics" class="sub-link">Schematic &amp; Wiring</a>
+        <a href="#code" class="sub-link">Firmware &amp; Notes</a>
+        <a href="#process">Process &amp; Lessons</a>
+        <a href="#acknowledgements">Acknowledgements</a>
+      </nav>
+    </aside>
 
-// Creates the ultrasonic sensor object. Pin 13 is trigger (sends the sound) and pin 12 is echo (recieves the sound)
-Ultrasonic distSensor(13, 12);
+    <!-- Main Documentation Content -->
+    <main class="content">
+      <div class="container">
+        <header class="project-header">
+          <p class="project-kicker">Final Project</p>
+          <h1>Casey: Intelligent Pill Container</h1>
+          <p class="lead">
+            Casey is an intelligent pill container that helps you take your medication on time. If the set time has passed without opening Casey, it will alert you by flashing its light and beeping to remind you to take your medication.
+          </p>
+        </header>
 
-// Defines the minimum and maximum values to constrain the sensor value to
-const int minSensorLim = 0;
-const int maxSensorLim = 50;
-// Defines the variables neccessary for the timer logic used in place of delay()
-// Fun fact, overflow won't actually break the logic as long as all vars related to the timer function are same datatype
-unsigned long prevMillis = 0;
-const unsigned long readInterval = 50;
+        <!-- SECTION 1: OVERVIEW & DEMO (10 pts) -->
+        <section id="overview">
+          <h2>Overview &amp; Demo</h2>
 
-void setup() {
-  // Sets the pin that connects to the MOSFET gate pin to OUTPUT so the Arduino can control it and by extension, the LED strip
-  pinMode(11, OUTPUT);
-  // Sets baud rate for logs
-  Serial.begin(9600);
-}
+          <figure>
+            <video class="placeholder-media" controls>
+              <source src="assets/p1/demo.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            <figcaption>
+              <strong>Demo:</strong> This is Casey's Demo Mode which compresses 24 hours into 24 seconds. During the medication time window, once it detects that the lid has opened, it stops the flashing LED and silences the buzzer alarm.
+            </figcaption>
+          </figure>
 
-void loop() {
-  // Sets currMillis to the current runtime milliseconds
-  unsigned long currMillis = millis();
+          <h3>What Is the Device?</h3>
+          <p>
+            Casey is an intelligent pill container that helps people to take their medication on time. If the time set by the user has passed without them opening Casey, it will respond by flashing its light and beeping until the user opens Casey to take their medication. Given the two inputs of time and light, it computes, then outputs light and sound. Inside the housing, an Elegoo Uno R3 microcontroller, a photoresistor that senses the lid state, an indicator LED, a passive piezo buzzer, and a battery pack made up of three AAA batteries sit below a dedicated pill compartment so the reminder system travels with the medication itself.
+          </p>
 
-  // If the time defined in readInterval has passed run the logic inside
-  if (currMillis - prevMillis >= readInterval) {
-    // Updates prevMillis for the next check on the next loop
-    prevMillis = currMillis;
+          <h3>How Does It Work?</h3>
+          <p>
+            Casey operates on a 24-hour cycle anchored to the boot time. This enables it to function without an external real-time clock module or phone app, keeping operation simple and its form factor compact.
+          </p>
+          <p>
+            Just press the reset button on the device at the time you want to be reminded. Casey takes this initial time and sets it as the alarm time that it repeats with every 24-hour cycle. Pressing the reset button with the lid closed starts Normal Mode (a 24-hour cycle, confirmed by 2 LED flashes). Pressing the reset button with the lid open starts Demo Mode (a compressed 24 second cycle, confirmed by five rapid LED flashes) so the full daily behavior can be tested quickly.
+          </p>
 
-    // Reads the sensor value (distance in CM), constrains the value to the vars minSensorLim and maxSensorLim defined earlier, and maps them to PWM in reverse such that the shorter the distance, the brighter the light
-    // Fun fact, constrain() calls whatever is in the read() 3 times if you don't  ( [Call #1] < 0 ) ? 0 : ( ( [Call #2] > 100 ) ? 100 : [Call #3] )
-    int sensorVal = distSensor.read(CM);
-    int sensorValConstrainedAndMapped = map(constrain(sensorVal, minSensorLim, maxSensorLim), minSensorLim, maxSensorLim, 255, 0);
-    // Prints the raw sensor value and the mapped sensor value to the serial monitor
-    Serial.println(sensorVal);
-    Serial.println(sensorValConstrainedAndMapped);
-    Serial.println();
-    // Writes to pin 11 the sensor value that is now constrained and mapped to PWM brightness values   
-    analogWrite(11, sensorValConstrainedAndMapped);
-  }
-}
-        </code>
-      </pre>
-    </div>
-    
-    <h2>circuit's operation (animated gif)</h2>
-    <figure>
-      <img src="assets/a5/demo.gif">
-      <figcaption>GIF of the circuit working</figcaption>
-    </figure>
+          <h3>Why Did You Build It?</h3>
+          <p>
+            Phone alarms and calendar notifications are easy to dismiss when you are away from your medication and standard plastic pill organizers offer no active feedback if you forget to take your scheduled dose. Combining the container and the alert into one physical object ensures that silencing the reminder requires you to physically opening the pill case, greatly increasing the chances that you'll actually take your medication.
+          </p>
+        </section>
 
-    <h2>questions (text)</h2>
-    <h3>1: Read the text on your mosfet to see which one you have. For your mosfet, what is the absolute maximum amount of current between pins 2 and 3?</h3> 
-    <p>The mosfet in my kit is a IRLZ44N. The absolute maximum amount of current between pin 2 (drain) and pin 3 (source) at 25°C is 47 amps, at 100°C is 33 amps, and during a short pulse is 160 amps.</p>
-    
-    <h3>2: Draw a schematic for a circuit with using at least your arduino, a DC motor, and a flyback diode. Find parts with datasheets you could use for each of these schematic components.</h3>
-    <ul>
-      <li>Arduino: Arduino Uno R3</li>
-      <li>DC motor: Adafruit Industries RB-Ada-142, operating voltage range from 4.5V-9V, loaded current max of 250mA.</li>
-      <li>Flyback diode: Diotec Semiconductor 1N4007</li>
-      <li>Resistor: YAGEO MFP50SBBE52-800R, 800 Ohms</li>
-    </ul>
-    <figure>
-      <img src="assets/a5/q2.jpg">
-      <figcaption>Schematic</figcaption>
-    </figure>
-    <figure>
-      <img src="assets/a5/q2Calcs.jpg">
-      <figcaption>Calculation for resistor value</figcaption>
-    </figure>
-        
-    <h3>3: Draw a schematic using at least your arduino, the L293D chip, and two motors. Write (pseudo) code that shows how you would move the motors both forward, both back, then one forward one back, and one back then forward.</h3>
-    <figure>
-      <img src="assets/a5/q3.jpg">
-      <figcaption>Schematic</figcaption>
-    </figure>
-    <h4>code</h4>
-    <pre><code>
-int enableL = 7; // Pin 7 connected to enable 
-int enableR = 8; // Pin 8 connected to enable 
+        <!-- SECTION 2: TECHNICAL IMPLEMENTATION (30 pts) -->
+        <section id="technical">
+          <h2>Technical Implementation</h2>
+          <p>
+            Casey accepts the three inputs of time, light (using a photoresistor), and a button press, computes, then outputs light (using an LED) and sound (using a passive piezo buzzer).
+          </p>
 
-int motorL_ccw = 6; // Pin 6 connected to motor control 1A 
-int motorR_ccw = 9; // Pin 9 connected to motor control 4A 
+          <h3 id="bom">Bill of Materials (BoM)</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Role in System</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Elegoo Uno R3</td>
+                  <td>Serves as the brains of Casey</td>
+                </tr>
+                <tr>
+                  <td>Photoresistor</td>
+                  <td>Input 1: Detects light when lid opens</td>
+                </tr>
+                <tr>
+                  <td>Elegoo Uno R3 Reset Button</td>
+                  <td>Input 2: Plays a part in selecting Demo vs. Normal mode at boot/reset</td>
+                </tr>
+                <tr>
+                  <td>Elegoo Uno R3 Internal Clock</td>
+                  <td>Input 3: Plays a part in selecting Demo vs. Normal mode at boot/reset</td>
+                </tr>
+                <tr>
+                  <td>Red LED</td>
+                  <td>Output 1: Visual alarm for the dose reminder and boot mode indicator</td>
+                </tr>
+                <tr>
+                  <td>Passive Buzzer</td>
+                  <td>Output 2: Audible alarm for the dose reminder</td>
+                </tr>
+                <tr>
+                  <td>Resistors</td>
+                  <td>220 &Omega; for the LED, 220 &Omega; for the passive piezo buzzer, and 10k &Omega; for the photoresistor</td>
+                </tr>
+                <tr>
+                  <td>Power Supply</td>
+                  <td>3x AAA Battery Pack (4.5V)</td>
+                </tr>
+                <tr>
+                  <td>Mini Breadboard</td>
+                  <td>For mounting components and wires</td>
+                </tr>
+                <tr>
+                  <td>JST XH Connectors</td>
+                  <td>Used to make custom length low profile wiring</td>
+                </tr>
+                <tr>
+                  <td>Electrical Tape</td>
+                  <td>Insulates legs of overlapping resistors to prevent shorting</td>
+                </tr>
+                <tr>
+                  <td>Enclosure</td>
+                  <td>Holds pills and other components</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-int motorL_cw = 5; // Pin 5 connected to motor control 2A
-int motorR_cw = 10; // Pin 10 connected to motor control 3A    
+          <h3 id="schematics">Circuit Schematic &amp; Wiring</h3>
+          <p>
+            Once Casey sees that the time has reached 1 hour before the scheduled dose, Casey exits idle and starts sensing to the lid state once per second. The photoresistor is wired in a voltage divider with a 10k &Omega; resistor read by an analog pin. Rather than connecting the photoresistor permanently to 5V, it is powered by a digital pin, which is switched to HIGH only during the brief <code>analogRead()</code> check and then immediately returned LOW to save power. On the output side, a digital pin controls the LED through a 220 &Omega; current limiting resistor, and a digital pin drives the passive buzzer through a 220 &Omega; current limiting resistor.
+          </p>
 
-void setup() {
-  // Set the pins
-  pinMode(enableL, OUTPUT);
-  pinMode(enableR, OUTPUT);
-  pinMode(motorL_ccw, OUTPUT);
-  pinMode(motorR_ccw, OUTPUT);
-  pinMode(motorL_cw, OUTPUT);
-  pinMode(motorR_cw, OUTPUT);
+          <figure>
+            <img
+              class="placeholder-media"
+              src="assets/p1/schematic.jpg"
+              alt="Circuit schematic for the Casey Pill Container."
+            />
+            <figcaption>
+              <strong>Circuit Schematic:</strong> Hand drawn schematic showing the photoresistor voltage divider, current-limited LED, current-limited passive buzzer, and 3x AAA battery supply wired to 5V and GND.
+            </figcaption>
+          </figure>
 
-  // Enable both motor drivers all the time
-  digitalWrite(enableL, HIGH);
-  digitalWrite(enableR, HIGH);
-}
+          <figure>
+            <img
+              class="placeholder-media"
+              src="assets/p1/compactCircuit.jpg"
+              alt="Internal wiring that sits inside the enclosure."
+            />
+            <figcaption>
+              <strong>Physical Circuit:</strong> The complete circuit mounted to a backboard, all of which sits inside the enclosure. The tape on the components legs serves to insulate them from each other to prevent shorts.
+            </figcaption>
+          </figure>
 
-void loop() {
-  //brake the motor
-  digitalWrite(motorL_ccw, LOW);
-  digitalWrite(motorL_cw, LOW);
-  digitalWrite(motorR_ccw, LOW);
-  digitalWrite(motorR_cw, LOW);
-  delay(100);
-  //run the motors CW
-  digitalWrite(motorL_ccw, LOW);
-  digitalWrite(motorL_cw, HIGH);
-  digitalWrite(motorR_ccw, LOW);
-  digitalWrite(motorR_cw, HIGH);
-  delay(100);
-  //run the motors CCW
-  digitalWrite(motorL_ccw, HIGH);
-  digitalWrite(motorL_cw, LOW);
-  digitalWrite(motorR_ccw, HIGH);
-  digitalWrite(motorR_cw, LOW);
-  delay(100);
-  //run L motor CW R motor CCW
-  digitalWrite(motorL_ccw, LOW);
-  digitalWrite(motorL_cw, HIGH);
-  digitalWrite(motorR_ccw, HIGH);
-  digitalWrite(motorR_cw, LOW);
-  delay(100);
-  //run L motor CCW R motor CW
-  digitalWrite(motorR_ccw, LOW);
-  digitalWrite(motorR_cw, HIGH);
-  digitalWrite(motorL_ccw, HIGH);
-  digitalWrite(motorL_cw, LOW);
-  delay(100);
-}
-        </code></pre>
-    <h3>4: Did you use AI tools in completing this assignment? If yes, please provide details on how/when, as well as a brief reflection. If no, you can either leave this question blank, or provide other information if you'd like.</h3> -->
+          <h3 id="code">Firmware &amp; Technical Notes</h3>
+          <p>
+            The code uses a non-blocking <code>millis()</code> timer loop checked once per second to track elapsed time from boot without blocking debug print statements or sensor sensing. Several repeated mechanics are split down into helper functions for better code organization and readability. For example, in <code>setup()</code>, the helper function <code>isLidOpen()</code> is called to evaluate the boot state to assign either the 24 second Demo Mode intervals or the 24-hour Normal Mode intervals.
+          </p>
+
+          <div class="code-box">
+            <input type="checkbox" id="code-toggle" class="code-toggle" />
+
+            <div class="code-content">
+                <pre><code class="hcj language-cpp">
+<span class="line"><span class="hcj-comment">// Pin Definitions</span></span>
+<span class="line"><span class="hcj-type">const</span> <span class="hcj-type">uint8_t</span> POWER_PIN  = <span class="hcj-number">7</span>; <span class="hcj-comment">// Using &quot;uint8_t&quot; to try and save on processing power and memory for battery life</span></span>
+<span class="line"><span class="hcj-type">const</span> <span class="hcj-type">uint8_t</span> SENSOR_PIN = A0;</span>
+<span class="line"><span class="hcj-type">const</span> <span class="hcj-type">uint8_t</span> LED_PIN    = <span class="hcj-number">5</span>;</span>
+<span class="line"><span class="hcj-type">const</span> <span class="hcj-type">uint8_t</span> BUZZER_PIN = <span class="hcj-number">6</span>;</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-comment">// Lid sensor light threshold. Readings less than this value consider lid closed</span></span>
+<span class="line"><span class="hcj-type">const</span> <span class="hcj-type">int</span> LIGHT_THRESHOLD = <span class="hcj-number">50</span>;</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-comment">// Set up vars for timer logic. </span></span>
+<span class="line"><span class="hcj-comment">// First used timer logic in A1. Learned about the point of including &quot;unsigned&quot; type in A2. Learned why overflow won&#x27;t break the logic in A5. </span></span>
+<span class="line"><span class="hcj-type">unsigned</span> <span class="hcj-type">long</span> windowStartMs;</span>
+<span class="line"><span class="hcj-type">unsigned</span> <span class="hcj-type">long</span> noonMs;</span>
+<span class="line"><span class="hcj-type">unsigned</span> <span class="hcj-type">long</span> windowEndMs;</span>
+<span class="line"><span class="hcj-type">unsigned</span> <span class="hcj-type">long</span> rolloverResetMs;</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-comment">// More vars for timer logic plus print statement timing</span></span>
+<span class="line"><span class="hcj-type">unsigned</span> <span class="hcj-type">long</span> dayStartMillis = <span class="hcj-number">0</span>;</span>
+<span class="line"><span class="hcj-type">unsigned</span> <span class="hcj-type">long</span> lastCheckedMillis = <span class="hcj-number">0</span>;</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span class="hcj-type">bool</span> doseTakenToday = <span class="hcj-literal">false</span>;</span>
+<span class="line"><span class="hcj-comment">// Demo mode</span></span>
+<span class="line"><span class="hcj-type">bool</span> isDemoMode = <span class="hcj-literal">false</span>;</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-function"><span class="hcj-type">void</span> <span class="hcj-title">setup</span><span class="hcj-params">()</span> </span>{</span>
+  <span class="line">Serial.<span class="hcj-built_in">begin</span>(<span class="hcj-number">9600</span>);</span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-comment">// Power pin setup</span></span>
+  <span class="line"><span class="hcj-built_in">pinMode</span>(POWER_PIN, OUTPUT);</span>
+  <span class="line"><span class="hcj-built_in">digitalWrite</span>(POWER_PIN, LOW);</span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-comment">// Sensor pin setup</span></span>
+  <span class="line"><span class="hcj-built_in">pinMode</span>(SENSOR_PIN, INPUT);</span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-comment">// LED pin setup</span></span>
+  <span class="line"><span class="hcj-built_in">pinMode</span>(LED_PIN, OUTPUT);</span>
+  <span class="line"><span class="hcj-built_in">digitalWrite</span>(LED_PIN, LOW);</span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-comment">// Buzzer pin set up</span></span>
+  <span class="line"><span class="hcj-built_in">pinMode</span>(BUZZER_PIN, OUTPUT);</span>
+  <span class="line"><span class="hcj-built_in">digitalWrite</span>(BUZZER_PIN, LOW);</span>
+<span class="line"></span>
+  <span class="line">Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;\n=== CASEY PILL CONTAINER BOOT ===&quot;</span>); <span class="hcj-comment">// Newline character here is to prevent the weird missing symbol thing from messing with logs</span></span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-comment">// Boot with lid open for demo mode, or closed for normal mode</span></span>
+  <span class="line">isDemoMode = <span class="hcj-built_in">isLidOpen</span>();</span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-keyword">if</span> (isDemoMode) {</span>
+    <span class="line"><span class="hcj-comment">// Demo mode: Goes through full cycle in 24 seconds (nonlinear 1hr ≠ 1min)</span></span>
+    <span class="line">windowStartMs = <span class="hcj-number">10000</span>; <span class="hcj-comment">// Idle: 10sec = 11AM (starts checking lid)</span></span>
+    <span class="line">noonMs = <span class="hcj-number">15000</span>; <span class="hcj-comment">// Sensing window then alarm: 15sec = 12PM (alarm starts)</span></span>
+    <span class="line">windowEndMs = <span class="hcj-number">23000</span>; <span class="hcj-comment">// Alarm window: 23s = 1PM  (alarm times out)</span></span>
+    <span class="line">rolloverResetMs = <span class="hcj-number">0</span>;  <span class="hcj-comment">// Reset for the next cycle</span></span>
+<span class="line"></span>
+    <span class="line">Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;[MODE] DEMO MODE selected (lid was open at boot)&quot;</span>);</span>
+    <span class="line"><span class="hcj-built_in">blinkBlonk</span>(<span class="hcj-number">5</span>, <span class="hcj-number">60</span>); <span class="hcj-comment">// Indicates demo mode</span></span>
+    <span class="line">Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;[DEMO] Close the lid now! Starting in 2 seconds...&quot;</span>);</span>
+    <span class="line"><span class="hcj-built_in">delay</span>(<span class="hcj-number">2000</span>);</span>
+  <span class="line">} <span class="hcj-keyword">else</span> {</span>
+    <span class="line"><span class="hcj-comment">// Normal mode: Real 24 hour cycle anchored to 12PM (Noon) at boot</span></span>
+    <span class="line">windowStartMs = <span class="hcj-number">82800000</span>; <span class="hcj-comment">// 23 hours = 11AM</span></span>
+    <span class="line">noonMs = <span class="hcj-number">86400000</span>; <span class="hcj-comment">// 24 hours = 12PM</span></span>
+    <span class="line">windowEndMs = <span class="hcj-number">90000000</span>; <span class="hcj-comment">// 25 hours = 1PM</span></span>
+    <span class="line">rolloverResetMs = <span class="hcj-number">3600000</span>; <span class="hcj-comment">// 1 hour = 1PM offset</span></span>
+<span class="line"></span>
+    <span class="line">Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;[MODE] NORMAL MODE selected (lid was closed at boot)&quot;</span>);</span>
+<span class="line"></span>
+    <span class="line">Serial.<span class="hcj-built_in">print</span>(<span class="hcj-string">&quot;  Sensor value: &quot;</span>);</span>
+    <span class="line"><span class="hcj-built_in">digitalWrite</span>(POWER_PIN, HIGH);</span>
+    <span class="line">Serial.<span class="hcj-built_in">println</span>(<span class="hcj-built_in">analogRead</span>(SENSOR_PIN));</span>
+    <span class="line"><span class="hcj-built_in">digitalWrite</span>(POWER_PIN, LOW);</span>
+<span class="line"></span>
+    <span class="line">Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;[INFO] Boot time anchored as 12PM&quot;</span>);</span>
+    <span class="line"><span class="hcj-built_in">blinkBlonk</span>(<span class="hcj-number">2</span>, <span class="hcj-number">150</span>);</span>
+  <span class="line">}</span>
+<span class="line"></span>
+  <span class="line">dayStartMillis = <span class="hcj-built_in">millis</span>();</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-function"><span class="hcj-type">void</span> <span class="hcj-title">loop</span><span class="hcj-params">()</span> </span>{</span>
+  <span class="line"><span class="hcj-type">unsigned</span> <span class="hcj-type">long</span> elapsed = <span class="hcj-built_in">millis</span>() - dayStartMillis;</span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-comment">// Check once per second</span></span>
+  <span class="line"><span class="hcj-keyword">if</span> (<span class="hcj-built_in">millis</span>() - lastCheckedMillis &gt;= <span class="hcj-number">1000</span>) {</span>
+    <span class="line">lastCheckedMillis = <span class="hcj-built_in">millis</span>();</span>
+    <span class="line"><span class="hcj-comment">// digitalWrite(POWER_PIN, HIGH);</span></span>
+    <span class="line"><span class="hcj-comment">// Serial.println(analogRead(SENSOR_PIN));</span></span>
+    <span class="line"><span class="hcj-comment">// Demo mode logging</span></span>
+    <span class="line"><span class="hcj-keyword">if</span> (isDemoMode) {</span>
+      <span class="line">Serial.<span class="hcj-built_in">print</span>(<span class="hcj-string">&quot;[&quot;</span>);</span>
+      <span class="line">Serial.<span class="hcj-built_in">print</span>(elapsed / <span class="hcj-number">1000</span>);</span>
+      <span class="line">Serial.<span class="hcj-built_in">print</span>(<span class="hcj-string">&quot;s] &quot;</span>);</span>
+<span class="line"></span>
+      <span class="line"><span class="hcj-keyword">if</span> (elapsed &lt; windowStartMs) {</span>
+        <span class="line">Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;IDLE (not checking)&quot;</span>);</span>
+      <span class="line">} <span class="hcj-keyword">else</span> <span class="hcj-keyword">if</span> (elapsed &lt; noonMs) {</span>
+        <span class="line">Serial.<span class="hcj-built_in">print</span>(<span class="hcj-string">&quot;PRE-NOON (checking lid)&quot;</span>);</span>
+        <span class="line">Serial.<span class="hcj-built_in">print</span>(<span class="hcj-string">&quot; | DoseTaken: &quot;</span>);</span>
+        <span class="line">Serial.<span class="hcj-built_in">println</span>(doseTakenToday ? <span class="hcj-string">&quot;YES&quot;</span> : <span class="hcj-string">&quot;NO&quot;</span>); <span class="hcj-comment">// Learned about inline conditionals in 438 actually!</span></span>
+      <span class="line">} <span class="hcj-keyword">else</span> {</span>
+        <span class="line">Serial.<span class="hcj-built_in">print</span>(<span class="hcj-string">&quot;ALARM (alarming if dose not taken)&quot;</span>);</span>
+        <span class="line">Serial.<span class="hcj-built_in">print</span>(<span class="hcj-string">&quot; | DoseTaken: &quot;</span>);</span>
+        <span class="line">Serial.<span class="hcj-built_in">println</span>(doseTakenToday ? <span class="hcj-string">&quot;YES&quot;</span> : <span class="hcj-string">&quot;NO&quot;</span>);</span>
+      <span class="line">}</span>
+    <span class="line">}</span>
+<span class="line"></span>
+<span class="line"></span>
+    <span class="line"><span class="hcj-comment">// Sensing window</span></span>
+    <span class="line"><span class="hcj-keyword">if</span> (elapsed &gt;= windowStartMs &amp;&amp; elapsed &lt;= windowEndMs &amp;&amp; !doseTakenToday) {</span>
+      <span class="line"><span class="hcj-keyword">if</span> (<span class="hcj-built_in">isLidOpen</span>()) {</span>
+        <span class="line">doseTakenToday = <span class="hcj-literal">true</span>;</span>
+        <span class="line"><span class="hcj-keyword">if</span> (isDemoMode) Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;  [LID OPENED] Dose marked as taken&quot;</span>);</span>
+      <span class="line">}</span>
+    <span class="line">}</span>
+<span class="line"></span>
+    <span class="line"><span class="hcj-comment">// Alarm window</span></span>
+    <span class="line"><span class="hcj-keyword">if</span> (elapsed &gt;= noonMs &amp;&amp; elapsed &lt;= windowEndMs &amp;&amp; !doseTakenToday) {</span>
+      <span class="line"><span class="hcj-keyword">if</span> (isDemoMode) Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;  [ALARM TRIGGERED] Dose not taken in time&quot;</span>);</span>
+      <span class="line"><span class="hcj-built_in">triggerAlarm</span>();</span>
+    <span class="line">}</span>
+<span class="line"></span>
+    <span class="line"><span class="hcj-comment">// Alarm timeout and rollover</span></span>
+    <span class="line"><span class="hcj-keyword">if</span> (elapsed &gt;= windowEndMs) {</span>
+      <span class="line"><span class="hcj-keyword">if</span> (isDemoMode) Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;  [ALARM TIMEOUT] Alarm timeout and cycle reset&quot;</span>);</span>
+      <span class="line">dayStartMillis = <span class="hcj-built_in">millis</span>() - rolloverResetMs;</span>
+      <span class="line">doseTakenToday = <span class="hcj-literal">false</span>;</span>
+    <span class="line">}</span>
+  <span class="line">}</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-comment">// Helper function for checking lid state</span></span>
+<span class="line"><span class="hcj-function"><span class="hcj-type">bool</span> <span class="hcj-title">isLidOpen</span><span class="hcj-params">()</span> </span>{</span>
+  <span class="line"><span class="hcj-built_in">digitalWrite</span>(POWER_PIN, HIGH);</span>
+  <span class="line"><span class="hcj-type">int</span> sensorVal = <span class="hcj-built_in">analogRead</span>(SENSOR_PIN);</span>
+  <span class="line"><span class="hcj-built_in">digitalWrite</span>(POWER_PIN, LOW);</span>
+<span class="line"></span>
+  <span class="line"><span class="hcj-type">bool</span> openState = (sensorVal &gt; LIGHT_THRESHOLD);</span>
+  <span class="line"><span class="hcj-keyword">return</span> openState;</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-comment">// Helper function for alarm</span></span>
+<span class="line"><span class="hcj-function"><span class="hcj-type">void</span> <span class="hcj-title">triggerAlarm</span><span class="hcj-params">()</span> </span>{</span>
+  <span class="line"><span class="hcj-keyword">for</span> (<span class="hcj-type">uint8_t</span> i = <span class="hcj-number">0</span>; i &lt; <span class="hcj-number">2</span>; i++) {</span>
+    <span class="line"><span class="hcj-built_in">digitalWrite</span>(LED_PIN, HIGH);</span>
+    <span class="line"><span class="hcj-built_in">tone</span>(BUZZER_PIN, <span class="hcj-number">2000</span>);</span>
+    <span class="line"><span class="hcj-built_in">delay</span>(<span class="hcj-number">100</span>);</span>
+<span class="line"></span>
+    <span class="line"><span class="hcj-built_in">digitalWrite</span>(LED_PIN, LOW);</span>
+    <span class="line"><span class="hcj-built_in">noTone</span>(BUZZER_PIN);</span>
+    <span class="line"><span class="hcj-built_in">delay</span>(<span class="hcj-number">100</span>);</span>
+<span class="line"></span>
+    <span class="line"><span class="hcj-comment">// Stop alarm if lid opened</span></span>
+    <span class="line"><span class="hcj-keyword">if</span> (<span class="hcj-built_in">isLidOpen</span>()) {</span>
+      <span class="line">doseTakenToday = <span class="hcj-literal">true</span>;</span>
+      <span class="line"><span class="hcj-keyword">if</span> (isDemoMode) Serial.<span class="hcj-built_in">println</span>(<span class="hcj-string">&quot;!!! Lid opened during alarm !!! (stop alarm)&quot;</span>);</span>
+      <span class="line"><span class="hcj-keyword">break</span>;</span>
+    <span class="line">}</span>
+  <span class="line">}</span>
+<span class="line">}</span>
+<span class="line"></span>
+<span class="line"><span class="hcj-comment">// Helper function for indicating mode on board (demo vs normal)</span></span>
+<span class="line"><span class="hcj-function"><span class="hcj-type">void</span> <span class="hcj-title">blinkBlonk</span><span class="hcj-params">(<span class="hcj-type">uint8_t</span> blinkCount, <span class="hcj-type">uint16_t</span> blinkMs)</span> </span>{</span>
+  <span class="line"><span class="hcj-keyword">for</span> (<span class="hcj-type">uint8_t</span> i = <span class="hcj-number">0</span>; i &lt; blinkCount; i++) {</span>
+    <span class="line"><span class="hcj-built_in">digitalWrite</span>(LED_PIN, HIGH);</span>
+    <span class="line"><span class="hcj-built_in">delay</span>(blinkMs);</span>
+    <span class="line"><span class="hcj-built_in">digitalWrite</span>(LED_PIN, LOW);</span>
+    <span class="line"><span class="hcj-built_in">delay</span>(blinkMs);</span>
+  <span class="line">}</span>
+<span class="line">}</span>
+</code></pre>
+            </div>
+
+            <label for="code-toggle" class="code-toggle-btn">
+              <span class="label-expand">Show full sketch &#9662;</span>
+              <span class="label-collapse">Collapse sketch &#9652;</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- SECTION 3: PROCESS & LESSONS LEARNED (20 pts) -->
+        <section id="process">
+          <h2>Process &amp; Lessons Learned</h2>
+
+          <h3>Ideation &amp; Early Proposal</h3>
+          <p>
+            Casey began with the goal of tying a reminder system to the subject of the reminder. In this case (Haha get it? Okay I'll see myself out) This took shape in the form of a battery powered portable device that both contained medication as well as a reminder system within one object.
+          </p>
+
+          <figure>
+            <img
+              class="placeholder-media"
+              src="assets/p1/initialProposal.png"
+              alt="The project proposal slide and concept sketch for the Casey Pill Container."
+            />
+            <figcaption>
+              <strong>Initial Project Proposal:</strong> My project proposal slide for Casey, outlining the initial idea, materials needed, and planned timeline.
+            </figcaption>
+          </figure>
+
+          <h3>Prototyping &amp; Iteration</h3>
+          <p>
+            I first built and verified the basic circuit functionality on a breadboard using serial monitor logging to look at the raw values output from the photoresistor. I then focused on refining the code, leaving further work on the circuit for later. 
+          </p>
+          <p>
+            As the program grew more complex, I started splitting down certain bits into helper functions to reduce repetitive code. Throughout this process, I was keeping in mind that this device would be battery powered and making optimizations to the code throughout development to cater to this constraint. For example, whenever I made a variable, I aimed to use the variable type with the smallest sufficient range for value it stored in effort to reduce compute power. Like using numeric type <code>uint8_t</code> which has a range of 255 and uses one byte instead of <code>int</code> that has a range several times larger and uses four times the amount of storage. Another perhaps more impactful technique I implemented was only powering the photoresistor when it needed to take a reading and keeping the pin completely depowered otherwise. Without further testing, I'm unsure if these changes made a meaningful difference in battery life of the device but it was a fun constraint to work around nonetheless.
+          </p>
+          <p>
+            Next, I worked on compacting the circuit down as much as I could, as my ultimate goal was to make a device that was realistically portable for daily use. Transferring and soldering my circuit onto a more compact form factor like a perfboard or PCB was sadly out of scope for this project. Instead, I transferred the circuit to a smaller breadboard and used my JST XH connector kit that I had on hand to compact the wiring down. I then made the battery pack out of three AAA batteries wired in series and cut off one of the 2x3 ICSP header groups from the Uno R3 to get the battery pack to nestle down flatter. 
+          </p>
+          <p>
+            Once I felt that I had shrunk the circuit as much as I could, I then built the enclosure for it out of cardboard. The code needed some final tuning after the device was enclosed, like recalibrating the light level threshold and working out the last couple bugs. After that, Casey was complete!
+          </p>
+          
+          <div class="two-col-figures">
+            <figure>
+              <img
+                class="placeholder-media"
+                src="assets/p1/initialProto.jpg"
+                alt="Breadboard prototype."
+              />
+              <figcaption>
+                <strong>Breadboard:</strong> Initial breadboarding, testing non-blocking <code>millis()</code> state transitions, Demo Mode timing, and photoresistor thresholds over serial.
+              </figcaption>
+            </figure>
+
+            <figure>
+              <img
+                class="placeholder-media"
+                src="assets/p1/compactCircuit.jpg"
+                alt="The final circuit that was put inside the enclosure."
+              />
+              <figcaption>
+                <strong>Compacting the circuit:</strong> Shrinking the circuit down and moving it to battery power. 
+              </figcaption>
+            </figure>
+
+            <figure>
+              <img
+                class="placeholder-media"
+                src="assets/p1/enclosure.png"
+                alt="The enclosure with the full circuit inside."
+              />
+              <figcaption>
+                <strong>Finished enclosure:</strong> Built out of cardboard and tape. 
+              </figcaption>
+            </figure>
+          </div>
+
+          <h3>Challenges &amp; Lessons Learned</h3>
+          <ul>
+            <li>
+              When I first added the battery pack, whenever I unplugged it, I would just leave the positive wire hanging around unsecured and uninsulated. This led to a couple scary moments where the uninsulated positive terminal of the battery pack would directly contact surface mount components on the Elegoo Uno R3. I distinctly remember the third (and last) time it happened. It brushed up against one of the contact legs coming directly off the ATmega328P and the whole board lit up for a fraction of a second. Luckily, nothing shorted or broke but after that I made sure to always cover it with electrical tape when it was unplugged.
+            </li>
+            <li>
+              A minimum viable product delivered on time is almost always better than a perfect product delivered late. I was originally planning to model and print a 3D printed enclosure for Casey, but I ran out of time and had to scope down to a cardboard enclosure.
+            </li>
+          </ul>
+        </section>
+        <section id="acknowledgements">
+          <h2>Acknowledgements</h2>
+          <p>Full credit to <a class="hyperlink" href="https://liuannie.github.io/final.html">Annie Liu's HCDE 439 documentation website</a> for the visual layout of this page! AI was used in writing the CSS to style it similar to her site. Lastly, <a class="hyperlink" href="https://html-css-js.com/syntax-highlighter/">this really cool tool</a> that I used to color code my Arduino code shown earlier without having to use JavaScript!</p>
+        </section>
+      </div>
+    </main>
   </body>
 </html>
